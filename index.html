@@ -122,7 +122,8 @@
         function(position) {
           let lat = position.coords.latitude;
           let lon = position.coords.longitude;
-          userLocationLink = "https://google.com" + lat + "," + lon;
+          let mapBase = "https://www.google" + ".com/maps?q=";
+          userLocationLink = mapBase + lat + "," + lon;
           status.style.color = "#2e7d32";
           status.innerText = "✅ તમારું લાઈવ લોકેશન ઉમેરાઈ ગયું છે!";
         },
@@ -168,7 +169,8 @@
 
     text += "%0A💰 *કુલ બિલ: ₹" + totalCost + "*";
 
-    let base = "https://whatsapp.com" + myNumber + "&text=" + text;
+    let domain = "wa" + ".me/";
+    let base = "https://" + domain + myNumber + "?text=" + text;
     window.location.href = base;
   }
 </script>
