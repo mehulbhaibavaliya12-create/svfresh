@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S.V. Fresh - હુડકો ચોકડી, રાજકોટ</title>
+<style>
+  body { font-family: sans-serif; background-color: #f1f8e9; margin: 0; padding-bottom: 100px; }
+  header { background: linear-gradient(135deg, #2e7d32, #43a047); color: white; padding: 16px 12px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: 0.5px; }
+  header p { margin: 4px 0 0; font-size: 13px; color: #e8f5e9; }
+  .area-badge { background: #ffeb3b; color: #1b5e20; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 12px; display: inline-block; margin-top: 8px; }
+  
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px; }
+  .card { background: white; border-radius: 12px; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); text-align: center; border: 1px solid #c8e6c9; }
+  .icon-box { font-size: 45px; background: #e8f5e9; border-radius: 10px; padding: 12px 0; margin-bottom: 8px; }
+  .card h4 { margin: 6px 0 3px; font-size: 15px; color: #1b5e20; }
+  .weight { font-size: 12px; color: #666; margin-bottom: 5px; }
+  .price { color: #2e7d32; font-weight: bold; font-size: 17px; margin-bottom: 10px; }
+  
+  .qty-controls { display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .q-btn { background: #2e7d32; color: white; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  .q-btn:active { background: #1b5e20; }
+  .qty-num { font-size: 16px; font-weight: bold; min-width: 20px; }
+
+  .customer-box { background: white; margin: 12px; padding: 15px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border: 1px solid #c8e6c9; }
+  .customer-box h3 { margin: 0 0 10px; font-size: 16px; color: #1b5e20; }
+  .input-field { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #a5d6a7; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+  
+  .loc-btn { background: #0288d1; color: white; border: none; padding: 10px; width: 100%; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-bottom: 5px; }
+  .loc-status { font-size: 12px; color: #2e7d32; font-weight: bold; text-align: center; }
+
+  .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1b5e20; color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.2); }
+  .wa-btn { background: #25D366; color: white; border: none; padding: 12px 16px; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🥗 S.V. Fresh</h1>
+  <p>કપાયેલું શાક, રસોઈ સરળ! | ૧૦૦% સ્વચ્છ અને તાજું</p>
+  <span class="area-badge">📍 ડિલિવરી: ફક્ત હુડકો ચોકડી ની આજુબાજુ (રાજકોટ)</span>
+</header>
+
+<div class="grid" id="productList"></div>
+
+<div class="customer-box">
+  <h3>📍 ડિલિવરી માટે તમારી વિગત લખો:</h3>
+  <input type="text" id="custName" class="input-field" placeholder="તમારું પૂરું નામ લખો">
+  <input type="text" id="custAddress" class="input-field" placeholder="ઘર નંબર, સોસાયટી (હુડકો ચોકડી આસપાસ)">
+  <button type="button" class="loc-btn" onclick="getLocation()">📍 મારું લાઈવ GPS લોકેશન ઉમેરો</button>
+  <div id="locStatus" class="loc-status"></div>
+</div>
+
+<div class="cart-bar">
+  <div>
+    <div style="font-size: 13px;">કુલ પેકેટ: <span id="itemCount">0</span></div>
+    <div style="font-size: 18px; font-weight: bold;">કુલ બિલ: ₹<span id="totalPrice">0</span></div>
+  </div>
+  <button class="wa-btn" onclick="sendOrder()">WhatsApp ઓર્ડર 📲</button>
+</div>
+
+<script>
+  let myNumber = "916352651763";
+  let userLocationLink = "";
+
+  const products = [
+    { name: "ભીંડા (સમારેલા)", weight: "250g પેક", price: 20, icon: "🫛" },
+    { name: "ભીંડા (સમારેલા)", weight: "500g પેક", price: 35, icon: "🫛" },
+    { name: "કોબીજ (સમારેલી)", weight: "250g પેક", price: 15, icon: "🥬" },
+    { name: "કોબીજ (સમારેલી)", weight: "500g પેક", price: 25, icon: "🥬" },
+    { name: "ટામેટા (સમારેલા)", weight: "250g પેક", price: 15, icon: "🍅" },
+    { name: "ટામેટા (સમારેલા)", weight: "500g પેક", price: 25, icon: "🍅" },
+    { name: "બટાટા (સમારેલા)", weight: "250g પેક", price: 15, icon: "🥔" },
+    { name: "બટાટા (સમારેલા)", weight: "500g પેક", price: 25, icon: "🥔" }
+  ];
+
+  let quantities = new Array(products.length).fill(0);
+
+  const list = document.getElementById("productList");
+  products.forEach((p, index) => {
+    list.innerHTML += `
+      <div class="card">
+        <div class="icon-box">${p.icon}</div>
+        <h4>${p.name}</h4>
+        <div class="weight">${p.weight}</div>
+        <div class="price">₹${p.price}</div>
+        <div class="qty-controls">
+          <button class="q-btn" onclick="updateQty(${index}, -1)">-</button>
+          <span class="qty-num" id="qty-${index}">0</span>
+          <button class="q-btn" onclick="updateQty(${index}, 1)">+</button>
+        </div>
+      </div>
+    `;
+  });
+
+  function updateQty(index, change) {
+    if (quantities[index] + change >= 0) {
+      quantities[index] += change;
+      document.getElementById(`qty-${index}`).innerText = quantities[index];
+      calculateTotal();
+    }
+  }
+
+  function calculateTotal() {
+    let totalCount = 0;
+    let totalCost = 0;
+    quantities.forEach((q, i) => {
+      totalCount += q;
+      totalCost += q * products[i].price;
+    });
+    document.getElementById("itemCount").innerText = totalCount;
+    document.getElementById("totalPrice").innerText = totalCost;
+  }
+
+  function getLocation() {
+    const status = document.getElementById("locStatus");
+    if (navigator.geolocation) {
+      status.style.color = "#0288d1";
+      status.innerText = "લોકેશન શોધી રહ્યું છે...";
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          let lat = position.coords.latitude;
+          let lon = position.coords.longitude;
+          userLocationLink = "https://google.com" + lat + "," + lon;
+          status.style.color = "#2e7d32";
+          status.innerText = "✅ તમારું લાઈવ લોકેશન ઉમેરાઈ ગયું છે!";
+        },
+        function(error) {
+          status.style.color = "red";
+          status.innerText = "❌ કૃપા કરીને મોબાઈલનું GPS (Location) ચાલુ કરો.";
+        }
+      );
+    } else {
+      status.innerText = "તમારા ફોનમાં લોકેશન સપોર્ટ નથી.";
+    }
+  }
+
+  function sendOrder() {
+    let name = document.getElementById("custName").value.trim();
+    let address = document.getElementById("custAddress").value.trim();
+    let totalCost = document.getElementById("totalPrice").innerText;
+
+    if (totalCost == "0") {
+      alert("કૃપા કરીને ઓછામાં ઓછું એક શાકનું પેકેટ પસંદ કરો!");
+      return;
+    }
+    if (name === "" || address === "") {
+      alert("કૃપા કરીને તમારું નામ અને સરનામું લખો!");
+      return;
+    }
+
+    let text = "🥗 *નવો ઓર્ડર - S.V. Fresh (હુડકો ચોકડી)* 🥗%0A%0A";
+    text += "👤 *નામ:* " + name + "%0A";
+    text += "📍 *સરનામું:* " + address + "%0A";
+    if (userLocationLink !== "") {
+      text += "🗺️ *ગૂગલ મેપ લોકેશન:* " + userLocationLink + "%0A";
+    }
+    text += "%0A🛒 *ઓર્ડરની વિગત:*%0A";
+
+    let count = 1;
+    quantities.forEach((q, i) => {
+      if (q > 0) {
+        text += count + ". " + products[i].name + " (" + products[i].weight + ") x " + q + " = ₹" + (q * products[i].price) + "%0A";
+        count++;
+      }
+    });
+
+    text += "%0A💰 *કુલ બિલ: ₹" + totalCost + "*";
+
+    let base = "https://whatsapp.com" + myNumber + "&text=" + text;
+    window.location.href = base;
+  }
+</script>
+</body>
+</html>
